@@ -21,6 +21,8 @@ repositories {
     mavenCentral()
 }
 
+val mockitoAgent by configurations.registering
+
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-data-jdbc")
     implementation("org.springframework.boot:spring-boot-starter-flyway")
@@ -47,6 +49,7 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testAnnotationProcessor("org.projectlombok:lombok")
     testImplementation(kotlin("test"))
+    mockitoAgent("org.mockito:mockito-core") { isTransitive = false }
 }
 
 kotlin {
@@ -55,9 +58,12 @@ kotlin {
     }
 }
 
-tasks.withType<Test> {
+tasks.withType<Test>().configureEach {
     useJUnitPlatform()
+    jvmArgs("-javaagent:${mockitoAgent.get().asPath}", "-Xshare:off")
 }
+
 kapt {
     keepJavacAnnotationProcessors = true
+    includeCompileClasspath = false
 }
